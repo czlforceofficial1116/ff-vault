@@ -105,8 +105,26 @@
             { id: 3, title: "白馬王子全套 + 小丑皮膚", price: 4500, seller: "交易小黑", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=3", image: "https://placehold.co/400x400/FFC107/black?text=Rare+Skins", tags: ["皮膚", "平民首選"], isVerified: true },
             { id: 4, title: "低進度新手開局帳號 (5000鑽)", price: 800, seller: "新手批發", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=4", image: "https://placehold.co/400x400/4CAF50/white?text=Starter+Pack", tags: ["多鑽", "新手"], isVerified: true }
         ];
+// 初始化
+        window.onload = async () => {
+            await fetchProducts(); // 🆕 進入頁面先抓資料
+            renderTab('home');
+        };
 
-        window.onload = () => renderTab('home');
+        async function fetchProducts() {
+            try {
+                const res = await fetch(API_URL, { 
+                    method: 'POST', 
+                    body: JSON.stringify({ action: "get_products" }) 
+                });
+                const result = await res.json();
+                if (result.status === "success") {
+                    products = result.products; // 用後端真實資料覆蓋靜態資料
+                }
+            } catch (e) {
+                console.log("無法連線至後端，將顯示預設模擬資料。");
+            }
+        }
 
         function switchTab(tab) {
             document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
